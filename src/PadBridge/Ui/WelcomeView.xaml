@@ -1,0 +1,89 @@
+<UserControl x:Class="PadBridge.Ui.WelcomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="ChoiceCard" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}"
+                                BorderThickness="1.5" CornerRadius="18" Padding="22">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Surface2}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Cosa fa questo PC?" FontSize="26" FontWeight="Bold"/>
+            <TextBlock Margin="0,6,0,0" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
+                       Text="Scegli un ruolo: PadBridge se lo ricorda. Lo puoi cambiare quando vuoi."/>
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="0,24,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0" Style="{StaticResource ChoiceCard}" Tag="#2DD4BF" Click="Sender_Click">
+                <StackPanel VerticalAlignment="Center">
+                    <Border Width="64" Height="64" CornerRadius="18" HorizontalAlignment="Left">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2DD4BF" Offset="0"/><GradientStop Color="#3B82F6" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Path Data="M4,12 L18,12 M13,6 L19,12 L13,18" Stroke="White" StrokeThickness="2.6"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              Stretch="Uniform" Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="Sender" FontSize="22" FontWeight="Bold" Margin="0,18,0,0"/>
+                    <TextBlock Text="Il controller è collegato a questo PC" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                    <TextBlock TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{StaticResource Muted}" LineHeight="20"
+                               Text="Invia i DualSense (USB o Bluetooth) al PC dove giochi. Resta attivo in background."/>
+                </StackPanel>
+            </Button>
+
+            <Button Grid.Column="2" Style="{StaticResource ChoiceCard}" Tag="#8B5CF6" Click="Receiver_Click">
+                <StackPanel VerticalAlignment="Center">
+                    <Border Width="64" Height="64" CornerRadius="18" HorizontalAlignment="Left">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#8B5CF6" Offset="0"/><GradientStop Color="#EC4899" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Path Data="{StaticResource GamepadGeo}" Fill="White" Stretch="Uniform" Width="34" Height="34"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="Receiver" FontSize="22" FontWeight="Bold" Margin="0,18,0,0"/>
+                    <TextBlock Text="Qui è dove giochi" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                    <TextBlock TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{StaticResource Muted}" LineHeight="20"
+                               Text="Riceve i controller e li mostra ai giochi come DualSense veri. Richiede l'amministratore."/>
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <TextBlock Grid.Row="2" Margin="0,18,0,0" HorizontalAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}"
+                   Text="Ogni controller è riconosciuto dal suo MAC: lo stesso pad via USB o Bluetooth è sempre uno solo."/>
+    </Grid>
+</UserControl>
