@@ -75,9 +75,9 @@ internal static class Cli
 
         using var svc = new SenderService(Arg(args, "--host"), tcp, udp);
         svc.Log += log;
-        svc.ConnectionChanged += (c, a) => log(c ? $"CONNESSO a {a}" : "DISCONNESSO dal Receiver");
+        svc.ConnectionChanged += (c, a) => log(c ? $"CONNECTED to {a}" : "DISCONNECTED from Receiver");
         svc.DevicesChanged += () => log("device: " +
-            string.Join(", ", svc.Devices.Select(d => $"{d.Name} {d.Mac} [{d.Connection}]{(d.Claimed ? " *in possesso" : "")}")));
+            string.Join(", ", svc.Devices.Select(d => $"{d.Name} {d.Mac} [{d.Connection}]{(d.Claimed ? " *claimed" : "")}")));
         svc.Start();
 
         var deadline = seconds > 0 ? DateTime.UtcNow.AddSeconds(seconds) : DateTime.MaxValue;
@@ -103,13 +103,13 @@ internal static class Cli
             engine = new ReceiverEngine(tcp, udp);
             engine.Log += log;
             engine.Start(CancellationToken.None);
-            log($"Receiver avviato. TCP {tcp} / UDP {udp}.");
+            log($"Receiver started. TCP {tcp} / UDP {udp}.");
 
             var deadline = seconds > 0 ? DateTime.UtcNow.AddSeconds(seconds) : DateTime.MaxValue;
             while (DateTime.UtcNow < deadline)
             {
                 Thread.Sleep(1000);
-                log($"stato: device={engine.DeviceCount} pacchetti={engine.PacketsReceived} backlog={engine.BacklogDrained} feedback={engine.FeedbackForwarded}");
+                log($"status: devices={engine.DeviceCount} packets={engine.PacketsReceived} backlog={engine.BacklogDrained} feedback={engine.FeedbackForwarded}");
             }
             engine.Stop();
             return 0;
@@ -136,7 +136,7 @@ internal static class Cli
 
             log($"Profili caricati: {ctx.LoadDefaultProfiles()}");
             var ds = ctx.GetProfile("dualsense");
-            if (ds is null) { log("ERRORE: profilo dualsense assente."); return 2; }
+            if (ds is null) { log("ERROR: dualsense profile missing."); return 2; }
 
             using (var ctrl = ctx.CreateController(ds, "selftest:0"))
             {

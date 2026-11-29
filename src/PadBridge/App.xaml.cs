@@ -113,8 +113,8 @@ public partial class App : System.Windows.Application
 
         _tray = new WinForms.NotifyIcon { Icon = icon, Visible = true, Text = "PadBridge" };
         var menu = new WinForms.ContextMenuStrip();
-        menu.Items.Add("Apri PadBridge", null, (_, _) => Dispatcher.Invoke(ShowWindow));
-        menu.Items.Add("Esci", null, (_, _) => Dispatcher.Invoke(ExitApp));
+        menu.Items.Add("Open PadBridge", null, (_, _) => Dispatcher.Invoke(ShowWindow));
+        menu.Items.Add("Exit", null, (_, _) => Dispatcher.Invoke(ExitApp));
         _tray.ContextMenuStrip = menu;
         _tray.MouseClick += (_, ev) => { if (ev.Button == WinForms.MouseButtons.Left) Dispatcher.Invoke(ShowWindow); };
     }

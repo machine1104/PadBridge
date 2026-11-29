@@ -33,9 +33,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0">
-            <TextBlock Text="Cosa fa questo PC?" FontSize="26" FontWeight="Bold"/>
+            <TextBlock Text="What does this PC do??" FontSize="26" FontWeight="Bold"/>
             <TextBlock Margin="0,6,0,0" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
-                       Text="Scegli un ruolo: PadBridge se lo ricorda. Lo puoi cambiare quando vuoi."/>
+                       Text="Pick a role: PadBridge remembers it. You can change it any time."/>
         </StackPanel>
 
         <Grid Grid.Row="1" Margin="0,24,0,0">
@@ -58,9 +58,9 @@
                               Stretch="Uniform" Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock Text="Sender" FontSize="22" FontWeight="Bold" Margin="0,18,0,0"/>
-                    <TextBlock Text="Il controller è collegato a questo PC" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                    <TextBlock Text="The controller is plugged into this PC" FontWeight="SemiBold" Margin="0,4,0,0"/>
                     <TextBlock TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{StaticResource Muted}" LineHeight="20"
-                               Text="Invia i DualSense (USB o Bluetooth) al PC dove giochi. Resta attivo in background."/>
+                               Text="Sends the DualSense controllers (USB or Bluetooth) to the PC you play on. Keeps running in the background."/>
                 </StackPanel>
             </Button>
 
@@ -76,14 +76,14 @@
                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock Text="Receiver" FontSize="22" FontWeight="Bold" Margin="0,18,0,0"/>
-                    <TextBlock Text="Qui è dove giochi" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                    <TextBlock Text="This is where you play" FontWeight="SemiBold" Margin="0,4,0,0"/>
                     <TextBlock TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{StaticResource Muted}" LineHeight="20"
-                               Text="Riceve i controller e li mostra ai giochi come DualSense veri. Richiede l'amministratore."/>
+                               Text="Receives the controllers and shows them to games as real DualSense pads. Requires administrator rights."/>
                 </StackPanel>
             </Button>
         </Grid>
 
         <TextBlock Grid.Row="2" Margin="0,18,0,0" HorizontalAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}"
-                   Text="Ogni controller è riconosciuto dal suo MAC: lo stesso pad via USB o Bluetooth è sempre uno solo."/>
+                   Text="Each controller is identified by its MAC: the same pad over USB or Bluetooth always counts as one."/>
     </Grid>
 </UserControl>

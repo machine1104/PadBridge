@@ -154,7 +154,7 @@ public sealed class ReceiverEngine : IDisposable
 
         int n = _ctx.LoadDefaultProfiles();
         _dualSenseProfile = _ctx.GetProfile("dualsense")
-            ?? throw new InvalidOperationException("Profilo 'dualsense' non trovato in HIDMaestro.");
+            ?? throw new InvalidOperationException("Profile 'dualsense' not found in HIDMaestro.");
         Log?.Invoke($"Profili HIDMaestro caricati: {n} (dualsense OK).");
 
         _udp = new UdpClient(new IPEndPoint(IPAddress.Any, _udpPort));
@@ -262,7 +262,7 @@ public sealed class ReceiverEngine : IDisposable
 
     private async Task HandleClientAsync(TcpClient client, CancellationToken token)
     {
-        Log?.Invoke($"Sender connesso da {client.Client.RemoteEndPoint}.");
+        Log?.Invoke($"Sender connected from {client.Client.RemoteEndPoint}.");
         using var stream = client.GetStream();
         lock (_sendLock) { _senderStream = stream; }
         IsSenderConnected = true;
@@ -311,7 +311,7 @@ public sealed class ReceiverEngine : IDisposable
             }
             RemoveAllControllers();
             DevicesChanged?.Invoke();
-            Log?.Invoke("Sender disconnesso.");
+            Log?.Invoke("Sender disconnected.");
         }
     }
 
@@ -336,7 +336,7 @@ public sealed class ReceiverEngine : IDisposable
         }
         catch (Exception ex)
         {
-            Log?.Invoke($"DeviceList non valida: {ex.Message}");
+            Log?.Invoke($"Invalid DeviceList: {ex.Message}");
             return;
         }
 
@@ -359,7 +359,7 @@ public sealed class ReceiverEngine : IDisposable
         }
         if (dirty) SaveConfig();
 
-        Log?.Invoke($"Device disponibili dal Sender: {list.Count}" +
+        Log?.Invoke($"Devices available from Sender: {list.Count}" +
                     (list.Count > 0 ? " (" + string.Join(", ", list.Select(d => d.Name)) + ")" : ""));
         DevicesChanged?.Invoke();
         TryAutoClaim();
@@ -397,7 +397,7 @@ public sealed class ReceiverEngine : IDisposable
             _pending.Add(id);
         }
 
-        Log?.Invoke($"Richiesta possesso: {NameForId(id)}");
+        Log?.Invoke($"Claim request: {NameForId(id)}");
         SendControl(ControlMessageType.Claim,
             JsonSerializer.SerializeToUtf8Bytes(new ClaimRequest { Id = id }, PadJson.Options));
     }
@@ -419,7 +419,7 @@ public sealed class ReceiverEngine : IDisposable
             _pending.Remove(id);
         }
 
-        Log?.Invoke($"Rilascio: {NameForId(id)}");
+        Log?.Invoke($"Releasing: {NameForId(id)}");
         SendControl(ControlMessageType.Release,
             JsonSerializer.SerializeToUtf8Bytes(new ClaimRequest { Id = id }, PadJson.Options));
         DevicesChanged?.Invoke();
@@ -444,7 +444,7 @@ public sealed class ReceiverEngine : IDisposable
 
         if (!r.Ok)
         {
-            Log?.Invoke($"Possesso rifiutato per {NameForId(r.Id)}: {r.Error}");
+            Log?.Invoke($"Claim rejected for {NameForId(r.Id)}: {r.Error}");
             return;
         }
 
@@ -461,7 +461,7 @@ public sealed class ReceiverEngine : IDisposable
                 ctrl.OutputReceived += (_, pkt) => ForwardFeedback((byte)r.Index, pkt);
                 _claimedIndex[r.Id] = r.Index;
                 try { _ctx.FinalizeNames(); } catch { }
-                Log?.Invoke($"Possesso: {NameForId(r.Id)} -> device virtuale [{r.Index}] attivo.");
+                Log?.Invoke($"Claimed: {NameForId(r.Id)} -> virtual device [{r.Index}] active.");
             }
         }
         catch (Exception ex)
@@ -530,7 +530,7 @@ public sealed class ReceiverEngine : IDisposable
         _cts = null;
         RunningChanged?.Invoke(false);
         DevicesChanged?.Invoke();
-        Log?.Invoke("Fermo.");
+        Log?.Invoke("Stopped.");
     }
 
     public void Dispose() => Stop();

@@ -73,42 +73,42 @@ public partial class ReceiverView : UserControl, IDisposable
 
         if (!running)
         {
-            StatusTitle.Text = "Fermo";
-            StatusSub.Text = admin ? "Premi Avvia per ricevere i controller." : "Serve l'amministratore per creare i controller virtuali.";
+            StatusTitle.Text = "Stopped";
+            StatusSub.Text = admin ? "Press Start to receive controllers." : "Administrator rights are required to create virtual controllers.";
             Dot.Fill = Theme.Idle;
         }
         else if (_engine.IsSenderConnected)
         {
-            StatusTitle.Text = "Sender connesso";
-            StatusSub.Text = $"{_engine.DeviceCount} controller attivi · {_engine.PacketsReceived:N0} pacchetti ricevuti";
+            StatusTitle.Text = "Sender connected";
+            StatusSub.Text = $"{_engine.DeviceCount} active controllers · {_engine.PacketsReceived:N0} packets received";
             Dot.Fill = Theme.Good;
         }
         else
         {
             StatusTitle.Text = "In ascolto…";
-            StatusSub.Text = "Apri PadBridge in modalità Sender sul PC con i controller (stessa rete).";
+            StatusSub.Text = "Open PadBridge in Sender mode on the PC with the controllers (same network).";
             Dot.Fill = Theme.Warn;
         }
 
         UiFx.Pulse(Dot, running && !_engine.IsSenderConnected);
-        ToggleButton.Content = running ? "Ferma" : "Avvia";
+        ToggleButton.Content = running ? "Stop" : "Start";
         ToggleButton.Style = (Style)FindResource(running ? "GhostButton" : "PrimaryButton");
 
         // avvisi
         if (!admin)
         {
-            ShowNotice("Il Receiver crea controller virtuali: serve l'amministratore.", "Riavvia come admin", NoticeKind.Admin);
+            ShowNotice("The Receiver creates virtual controllers: administrator rights are required.", "Restart as admin", NoticeKind.Admin);
         }
         else if (_error.Length > 0)
         {
-            ShowNotice($"Avvio non riuscito: {_error}", "Riprova", NoticeKind.Retry);
+            ShowNotice($"Start failed: {_error}", "Retry", NoticeKind.Retry);
         }
         else
         {
             Notice.Visibility = Visibility.Collapsed;
         }
 
-        _app.SetTrayText(running ? $"PadBridge Receiver — {StatusTitle.Text}" : "PadBridge Receiver — fermo");
+        _app.SetTrayText(running ? $"PadBridge Receiver — {StatusTitle.Text}" : "PadBridge Receiver — stopped");
     }
 
     // ---- Uscita audio ----
@@ -116,12 +116,12 @@ public partial class ReceiverView : UserControl, IDisposable
     private void LoadAudioChoices()
     {
         _loadingAudio = true;
-        var items = new List<AudioChoice> { new("", "Non cambiare") };
+        var items = new List<AudioChoice> { new("", "Don't change") };
         items.AddRange(AudioDevices.ListOutputs().Select(d => new AudioChoice(d.Id, d.Name)));
 
         string saved = _app.Settings.AudioId ?? "";
         if (saved.Length > 0 && items.All(i => i.Id != saved))
-            items.Add(new AudioChoice(saved, $"{_app.Settings.AudioName} (non collegata)"));
+            items.Add(new AudioChoice(saved, $"{_app.Settings.AudioName} (not connected)"));
 
         AudioBox.ItemsSource = items;
         AudioBox.SelectedItem = items.FirstOrDefault(i => i.Id == saved) ?? items[0];
@@ -133,7 +133,7 @@ public partial class ReceiverView : UserControl, IDisposable
         if (AudioBox.SelectedItem is not AudioChoice cur) return;
         // rilegge le uscite (la TV può essere comparsa nel frattempo) senza perdere la selezione
         _loadingAudio = true;
-        var items = new List<AudioChoice> { new("", "Non cambiare") };
+        var items = new List<AudioChoice> { new("", "Don't change") };
         items.AddRange(AudioDevices.ListOutputs().Select(d => new AudioChoice(d.Id, d.Name)));
         if (cur.Id.Length > 0 && items.All(i => i.Id != cur.Id))
             items.Add(cur);
@@ -146,7 +146,7 @@ public partial class ReceiverView : UserControl, IDisposable
     {
         if (_loadingAudio || AudioBox.SelectedItem is not AudioChoice c) return;
         _app.Settings.AudioId = c.Id.Length > 0 ? c.Id : null;
-        _app.Settings.AudioName = c.Id.Length > 0 ? c.Name.Replace(" (non collegata)", "") : null;
+        _app.Settings.AudioName = c.Id.Length > 0 ? c.Name.Replace(" (not connected)", "") : null;
         _app.Settings.Save();
 
         if (c.Id.Length == 0)
@@ -202,16 +202,16 @@ public partial class ReceiverView : UserControl, IDisposable
     {
         var rows = _engine.Devices.Select(d =>
         {
-            string status = !d.Online ? "Non collegato"
-                          : d.Active ? "Attivo su questo PC"
-                          : d.Pending ? "Connessione…"
-                          : "Disponibile";
+            string status = !d.Online ? "Not connected"
+                          : d.Active ? "Active on this PC"
+                          : d.Pending ? "Connecting…"
+                          : "Available";
             var brush = d.Active ? Theme.Good : d.Pending ? Theme.Warn : Theme.Muted;
             return new DeviceRow
             {
                 Id = d.Id,
                 Title = d.Name.Length > 0 ? d.Name : "DualSense",
-                Sub = DeviceRow.MacOrEmpty(d.Id) is { Length: > 0 } mac ? mac : "ID dispositivo",
+                Sub = DeviceRow.MacOrEmpty(d.Id) is { Length: > 0 } mac ? mac : "Device ID",
                 BadgeText = DeviceRow.Pretty(d.Connection),
                 BadgeBrush = DeviceRow.BrushFor(d.Connection),
                 StatusText = status,
@@ -219,7 +219,7 @@ public partial class ReceiverView : UserControl, IDisposable
                 Auto = d.Auto,
                 Online = d.Online,
                 Active = d.Active,
-                ActionText = d.Active ? "Rilascia" : "Prendi",
+                ActionText = d.Active ? "Release" : "Take",
                 ActionEnabled = !d.Pending,
             };
         }).ToList();

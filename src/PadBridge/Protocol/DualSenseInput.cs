@@ -86,15 +86,15 @@ public static class DualSenseInput
 
     public static string DpadName(DsDpad d) => d switch
     {
-        DsDpad.Up => "D-pad Su",
-        DsDpad.UpRight => "D-pad Su-Destra",
-        DsDpad.Right => "D-pad Destra",
-        DsDpad.DownRight => "D-pad Giù-Destra",
-        DsDpad.Down => "D-pad Giù",
-        DsDpad.DownLeft => "D-pad Giù-Sinistra",
-        DsDpad.Left => "D-pad Sinistra",
-        DsDpad.UpLeft => "D-pad Su-Sinistra",
-        _ => "D-pad neutro",
+        DsDpad.Up => "D-pad Up",
+        DsDpad.UpRight => "D-pad Up-Right",
+        DsDpad.Right => "D-pad Right",
+        DsDpad.DownRight => "D-pad Down-Right",
+        DsDpad.Down => "D-pad Down",
+        DsDpad.DownLeft => "D-pad Down-Left",
+        DsDpad.Left => "D-pad Left",
+        DsDpad.UpLeft => "D-pad Up-Left",
+        _ => "D-pad neutral",
     };
 
     /// <summary>
@@ -111,7 +111,7 @@ public static class DualSenseInput
         void Key(bool was, bool now, string name)
         {
             if (!was && now) outp.Add($"{name}  \u2193 premuto");
-            else if (was && !now) outp.Add($"{name}  \u2191 rilasciato");
+            else if (was && !now) outp.Add($"{name}  \u2191 released");
         }
 
         Key(prev.Cross, cur.Cross, "\u2715 Cross");
@@ -166,7 +166,7 @@ public static class DualSenseInput
         if (s.Mute) outp.Add("Mute");
         if (s.Dpad != DsDpad.None) outp.Add(DpadName(s.Dpad));
         if (outp.Count > 0)
-            outp.Insert(0, "stato iniziale: " + string.Join(", ", outp));
+            outp.Insert(0, "initial state: " + string.Join(", ", outp));
         return outp;
     }
 }

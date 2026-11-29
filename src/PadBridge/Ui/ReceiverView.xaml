@@ -19,11 +19,11 @@
                 <StackPanel Orientation="Horizontal">
                     <Ellipse x:Name="Dot" Width="14" Height="14" Fill="#5B6280" VerticalAlignment="Center"/>
                     <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                        <TextBlock x:Name="StatusTitle" FontSize="18" FontWeight="SemiBold" Text="Fermo"/>
+                        <TextBlock x:Name="StatusTitle" FontSize="18" FontWeight="SemiBold" Text="Stopped"/>
                         <TextBlock x:Name="StatusSub" FontSize="12.5" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
                     </StackPanel>
                 </StackPanel>
-                <Button x:Name="ToggleButton" Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Avvia" MinWidth="96"
+                <Button x:Name="ToggleButton" Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Start" MinWidth="96"
                         VerticalAlignment="Center" Click="Toggle_Click"/>
             </Grid>
         </Border>
@@ -50,9 +50,9 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Uscita audio" FontWeight="SemiBold"/>
+                    <TextBlock Text="Audio output" FontWeight="SemiBold"/>
                     <TextBlock x:Name="AudioHint" FontSize="12.5" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,16,0"
-                               Text="Quando il Receiver si attiva, Windows usa questa uscita (es. la TV LG). Alla chiusura torna quella di prima."/>
+                               Text="When the Receiver starts, Windows uses this output (e.g. your TV). On exit it switches back to the previous one."/>
                 </StackPanel>
                 <ComboBox x:Name="AudioBox" Grid.Column="1" Style="{StaticResource DarkCombo}" Width="260" Height="40"
                           DisplayMemberPath="Name" DropDownOpened="AudioBox_DropDownOpened" SelectionChanged="AudioBox_SelectionChanged"/>
@@ -65,7 +65,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="CONTROLLER" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Muted}"/>
+            <TextBlock Text="CONTROLLERS" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Muted}"/>
 
             <ScrollViewer Grid.Row="1" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto">
                 <Grid>
@@ -97,13 +97,13 @@
                                             </TextBlock>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center" ToolTip="Collega questo controller appena è disponibile">
+                                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center" ToolTip="Connect this controller as soon as it is available">
                                                 <TextBlock Text="Auto" FontSize="11" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" Margin="0,0,0,3"/>
                                                 <CheckBox Style="{StaticResource SwitchStyle}" IsChecked="{Binding Auto, Mode=OneWay}" Click="Auto_Click"/>
                                             </StackPanel>
                                             <Button Content="{Binding ActionText}" IsEnabled="{Binding ActionEnabled}" Visibility="{Binding ActionVisible}"
                                                     Style="{StaticResource GhostButton}" MinWidth="86" Click="DeviceAction_Click"/>
-                                            <Button Content="Dimentica" Visibility="{Binding ForgetVisible}" Style="{StaticResource GhostButton}"
+                                            <Button Content="Forget" Visibility="{Binding ForgetVisible}" Style="{StaticResource GhostButton}"
                                                     Click="Forget_Click"/>
                                         </StackPanel>
                                     </Grid>
@@ -116,10 +116,10 @@
                         <Border Width="64" Height="64" CornerRadius="32" Background="{StaticResource Surface2}" HorizontalAlignment="Center">
                             <Path Data="{StaticResource GamepadGeo}" Fill="#5B6280" Stretch="Uniform" Width="32" Height="32"/>
                         </Border>
-                        <TextBlock Text="Nessun controller ancora" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+                        <TextBlock Text="No controllers yet" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,0"/>
                         <TextBlock x:Name="EmptyHint" Foreground="{StaticResource Muted}" FontSize="12.5" TextAlignment="Center" TextWrapping="Wrap"
                                    MaxWidth="340" Margin="0,4,0,0"
-                                   Text="Sul PC con i controller apri PadBridge in modalità Sender: comparirà qui da solo."/>
+                                   Text="On the PC with the controllers, open PadBridge in Sender mode: it will show up here by itself."/>
                     </StackPanel>
                 </Grid>
             </ScrollViewer>

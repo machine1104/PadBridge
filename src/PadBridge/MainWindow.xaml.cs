@@ -32,7 +32,7 @@ public partial class MainWindow : Window
 
         Theme.ApplyAccent(AppMode.Receiver);
         ModePill.Visibility = Visibility.Collapsed;
-        Tagline.Text = "I tuoi controller, ovunque.";
+        Tagline.Text = "Your controllers, anywhere.";
         _app.SetTrayText("PadBridge");
 
         var v = new WelcomeView();
@@ -53,7 +53,7 @@ public partial class MainWindow : Window
         Theme.ApplyAccent(mode);
         ModePill.Visibility = Visibility.Visible;
         ModeText.Text = mode == AppMode.Sender ? "Sender" : "Receiver";
-        Tagline.Text = mode == AppMode.Sender ? "Questo PC invia i controller." : "Questo PC riceve i controller.";
+        Tagline.Text = mode == AppMode.Sender ? "This PC sends the controllers." : "This PC receives the controllers.";
 
         if (mode == AppMode.Sender)
         {

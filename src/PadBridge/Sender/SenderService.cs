@@ -95,11 +95,11 @@ public sealed class SenderService : IDisposable
             _disc.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
             _disc.Client.Bind(new IPEndPoint(IPAddress.Any, _discPort));
             _ = Task.Run(() => DiscoveryLoopAsync(token), token);
-            Log?.Invoke($"In attesa del Receiver (discovery UDP {_discPort})...");
+            Log?.Invoke($"Waiting for Receiver (UDP discovery {_discPort})...");
         }
         catch (Exception ex)
         {
-            Log?.Invoke($"Discovery non disponibile: {ex.Message}");
+            Log?.Invoke($"Discovery unavailable: {ex.Message}");
         }
 
         if (_forcedHost is not null)
@@ -113,7 +113,7 @@ public sealed class SenderService : IDisposable
         _ = Task.Run(() => WatchLoopAsync(token), token);
 
         RunningChanged?.Invoke(true);
-        Log?.Invoke("Sender avviato.");
+        Log?.Invoke("Sender started.");
     }
 
     private async Task DiscoveryLoopAsync(CancellationToken token)
@@ -132,7 +132,7 @@ public sealed class SenderService : IDisposable
 
                 if (!_connected && !_connecting)
                 {
-                    Log?.Invoke($"Receiver scoperto: {_receiverIp}:{_receiverTcp}");
+                    Log?.Invoke($"Receiver discovered: {_receiverIp}:{_receiverTcp}");
                     EnsureConnection(token);
                 }
             }
@@ -184,7 +184,7 @@ public sealed class SenderService : IDisposable
             _udp = new UdpClient();
             _udp.Connect(ip, _receiverUdp);
 
-            Log?.Invoke($"Connesso al Receiver {ReceiverAddress}.");
+            Log?.Invoke($"Connected to Receiver {ReceiverAddress}.");
             PublishDeviceList(force: true);
 
             await ControlLoopAsync(token).ConfigureAwait(false);
@@ -192,7 +192,7 @@ public sealed class SenderService : IDisposable
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            Log?.Invoke($"Connessione fallita: {ex.Message}");
+            Log?.Invoke($"Connection failed: {ex.Message}");
         }
         finally
         {
@@ -205,7 +205,7 @@ public sealed class SenderService : IDisposable
             _tcp = null;
             ReleaseAll();
             ConnectionChanged?.Invoke(false, "");
-            Log?.Invoke("Disconnesso dal Receiver.");
+            Log?.Invoke("Disconnected from Receiver.");
         }
     }
 
@@ -246,14 +246,14 @@ public sealed class SenderService : IDisposable
 
         if (info is null)
         {
-            SendClaimResult(req.Id, -1, false, "device non piu' disponibile");
+            SendClaimResult(req.Id, -1, false, "device no longer available");
             return;
         }
 
         var dev = DualSenseHidDevice.TryOpen(info);
         if (dev is null)
         {
-            SendClaimResult(req.Id, -1, false, "impossibile aprire il device (in uso?)");
+            SendClaimResult(req.Id, -1, false, "cannot open the device (in use?)");
             return;
         }
 
@@ -275,7 +275,7 @@ public sealed class SenderService : IDisposable
 
         _ = Task.Run(() => ReadLoopAsync(_claimed[req.Id], token), token);
         SendClaimResult(req.Id, index, true, "");
-        Log?.Invoke($"[{index}] possesso di {info.Name} ({Connection(info)}) avviato.");
+        Log?.Invoke($"[{index}] claim of {info.Name} ({Connection(info)}) started.");
         PublishDeviceList(force: true);
     }
 
@@ -293,7 +293,7 @@ public sealed class SenderService : IDisposable
                 _indexUsed[c.Index] = false;
                 try { c.Cts.Cancel(); } catch { }
                 try { c.Device.Dispose(); } catch { }
-                Log?.Invoke($"[{c.Index}] possesso rilasciato.");
+                Log?.Invoke($"[{c.Index}] claim released.");
             }
         }
         PublishDeviceList(force: true);
@@ -509,7 +509,7 @@ public sealed class SenderService : IDisposable
         lock (_stateLock) { _seen.Clear(); _available.Clear(); _lastListSignature = ""; }
         RunningChanged?.Invoke(false);
         DevicesChanged?.Invoke();
-        Log?.Invoke("Fermo.");
+        Log?.Invoke("Stopped.");
     }
 
     public void Dispose() => Stop();

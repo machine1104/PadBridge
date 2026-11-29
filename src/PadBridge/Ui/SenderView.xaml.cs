@@ -58,27 +58,27 @@ public partial class SenderView : UserControl, IDisposable
 
         if (!running)
         {
-            StatusTitle.Text = _monitor.IsEnabled ? "Sender in background fermo" : "Fermo";
-            StatusSub.Text = "I controller non vengono inviati.";
+            StatusTitle.Text = _monitor.IsEnabled ? "Background Sender stopped" : "Stopped";
+            StatusSub.Text = "Controllers are not being sent.";
             Dot.Fill = Theme.Idle;
         }
         else if (connected)
         {
-            StatusTitle.Text = "Connesso al Receiver";
+            StatusTitle.Text = "Connected to Receiver";
             StatusSub.Text = ReceiverAddr + bgNote;
             Dot.Fill = Theme.Good;
         }
         else
         {
-            StatusTitle.Text = "In attesa del Receiver…";
-            StatusSub.Text = "Apri PadBridge in modalità Receiver sul PC dove giochi (stessa rete)." + bgNote;
+            StatusTitle.Text = "Waiting for Receiver…";
+            StatusSub.Text = "Open PadBridge in Receiver mode on the PC you play on (same network)." + bgNote;
             Dot.Fill = Theme.Warn;
         }
 
         UiFx.Pulse(Dot, running && !connected);
-        ToggleButton.Content = running ? "Ferma" : "Avvia";
+        ToggleButton.Content = running ? "Stop" : "Start";
         ToggleButton.Style = (Style)FindResource(running ? "GhostButton" : "PrimaryButton");
-        _app.SetTrayText(running ? $"PadBridge Sender — {StatusTitle.Text}" : "PadBridge Sender — fermo");
+        _app.SetTrayText(running ? $"PadBridge Sender — {StatusTitle.Text}" : "PadBridge Sender — stopped");
     }
 
     private void RefreshDevices()
@@ -87,10 +87,10 @@ public partial class SenderView : UserControl, IDisposable
         {
             Id = d.Id,
             Title = d.Name,
-            Sub = d.Mac.Length > 0 ? d.Mac : "MAC non leggibile",
+            Sub = d.Mac.Length > 0 ? d.Mac : "MAC unreadable",
             BadgeText = DeviceRow.Pretty(d.Connection),
             BadgeBrush = DeviceRow.BrushFor(d.Connection),
-            StatusText = d.Claimed ? "In uso sul Receiver" : "Disponibile",
+            StatusText = d.Claimed ? "In use on Receiver" : "Available",
             StatusBrush = d.Claimed ? Theme.Good : Theme.Muted,
         }).ToList();
 
