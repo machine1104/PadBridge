@@ -36,6 +36,8 @@ internal static class NativeHid
     private const int DIGCF_PRESENT = 0x02;
     private const int DIGCF_DEVICEINTERFACE = 0x10;
     private const int ERROR_IO_PENDING = 997;
+    private const int ERROR_NO_SUCH_DEVICE = 433;
+    private const int ERROR_DEVICE_NOT_CONNECTED = 1167;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct HIDD_ATTRIBUTES { public int Size; public ushort VendorID; public ushort ProductID; public ushort VersionNumber; }
@@ -219,9 +221,13 @@ internal static class NativeHid
 
     public static IntPtr CreateEvent() => CreateEventW(IntPtr.Zero, true, false, IntPtr.Zero);
 
-    public static bool Read(IntPtr h, IntPtr hEvent, byte[] buffer, int timeoutMs, out int bytesRead)
+    private static bool IsGoneError(uint err) => err is ERROR_DEVICE_NOT_CONNECTED or ERROR_NO_SUCH_DEVICE;
+
+    /// <param name="gone">True when the device was removed: this handle will never work again.</param>
+    public static bool Read(IntPtr h, IntPtr hEvent, byte[] buffer, int timeoutMs, out int bytesRead, out bool gone)
     {
         bytesRead = 0;
+        gone = false;
         var gch = GCHandle.Alloc(buffer, GCHandleType.Pinned);
         IntPtr ovp = Marshal.AllocHGlobal(Marshal.SizeOf<OVERLAPPED>());
         try
@@ -232,7 +238,10 @@ internal static class NativeHid
             bool ok = ReadFile(h, gch.AddrOfPinnedObject(), (uint)buffer.Length, IntPtr.Zero, ovp);
             uint err = LastError();
             if (!ok && err != ERROR_IO_PENDING)
+            {
+                gone = IsGoneError(err);
                 return false;
+            }
 
             if (!ok)
             {
@@ -244,7 +253,10 @@ internal static class NativeHid
             }
 
             if (!GetOverlappedResult(h, ovp, out uint n, !ok))
+            {
+                gone = IsGoneError(LastError());
                 return false;
+            }
             bytesRead = (int)n;
             return true;
         }

@@ -41,6 +41,7 @@ public sealed class DualSenseHidDevice : IDisposable
     private byte _outSeq;
     private bool _lightbarOwned;
     private bool _disposed;
+    private volatile bool _gone;
 
     public string Name { get; }
     public DsConnection Connection { get; }
@@ -48,6 +49,8 @@ public sealed class DualSenseHidDevice : IDisposable
     public ushort ProductId { get; }
     public string DevicePath { get; }
     public bool IsClosed => _disposed;
+    /// <summary>The pad was switched off or unplugged: the handle is dead even if the pad comes back.</summary>
+    public bool IsGone => _gone;
 
     private DualSenseHidDevice(IntPtr handle, HidDeviceInfo info)
     {
@@ -174,8 +177,12 @@ public sealed class DualSenseHidDevice : IDisposable
         length = 0;
         try
         {
-            if (!NativeHid.Read(_handle, _readEvent, _readBuf, timeoutMs, out int n) || n <= 0)
+            if (!NativeHid.Read(_handle, _readEvent, _readBuf, timeoutMs, out int n, out bool gone) || n <= 0)
+            {
+                if (gone)
+                    _gone = true;
                 return false;
+            }
 
             byte reportId = _readBuf[0];
             if (reportId == InputReportUsb && n >= CommonPayloadSize + 1)

@@ -328,7 +328,7 @@ public sealed class SenderService : IDisposable
             var dev = claim.Device;
             if (!dev.TryReadPayload(payload, 250, out int len) || len <= 0)
             {
-                if (dev.IsClosed) Thread.Sleep(20);
+                if (dev.IsClosed || dev.IsGone) Thread.Sleep(20);
                 continue;
             }
 
@@ -401,11 +401,21 @@ public sealed class SenderService : IDisposable
 
             foreach (var kv in _claimed)
             {
+                var claim = kv.Value;
                 if (!_available.ContainsKey(kv.Key))
-                    _available[kv.Key] = kv.Value.Info;
-                // il pad e' passato da Bluetooth a USB (o viceversa): ripunta il possesso al nuovo percorso
-                else if (_seen.TryGetValue(kv.Key, out var cur) && cur.Path != kv.Value.Device.DevicePath)
-                    rebind.Add((kv.Value, cur));
+                {
+                    _available[kv.Key] = claim.Info;
+                    if (!claim.Lost)
+                    {
+                        claim.Lost = true;
+                        Log?.Invoke($"[{claim.Index}] {claim.Info.Name}: connection lost, waiting for it to come back.");
+                    }
+                }
+                // The pad moved between USB and Bluetooth, or was switched off and on again. In the
+                // latter case the path is the same, but the old handle is dead and must be reopened.
+                else if (_seen.TryGetValue(kv.Key, out var cur)
+                         && (claim.Lost || claim.Device.IsGone || cur.Path != claim.Device.DevicePath))
+                    rebind.Add((claim, cur));
             }
 
             var sig = string.Join("|", _available.Values.OrderBy(d => d.Id).Select(d => $"{d.Id}:{d.Name}:{d.Connection}:{d.Claimed}"));
@@ -432,10 +442,11 @@ public sealed class SenderService : IDisposable
         {
             old = claim.Device;
             claim.Device = fresh;
+            claim.Lost = false;
             claim.Info = ToInfo(info, claimed: true);
             _available[claim.Id] = claim.Info;
         }
-        Log?.Invoke($"[{claim.Index}] {info.Name}: passato a {Connection(info)}.");
+        Log?.Invoke($"[{claim.Index}] {info.Name}: reconnected ({Connection(info)}).");
         _ = Task.Delay(300).ContinueWith(_ => { try { old.Dispose(); } catch { } });
     }
 
@@ -550,6 +561,8 @@ public sealed class SenderService : IDisposable
         public string Id { get; init; } = "";
         public byte Index { get; init; }
         public DeviceInfo Info { get; set; } = null!;
+        /// <summary>The pad disappeared while claimed (guarded by _stateLock).</summary>
+        public bool Lost { get; set; }
         public CancellationTokenSource Cts { get; init; } = null!;
     }
 }
