@@ -19,6 +19,10 @@ Each DualSense is identified by its Bluetooth MAC address (read from feature rep
 The same pad connected over USB and Bluetooth shows up **only once** (USB is preferred). If you plug or unplug the cable while it's in use, ownership moves to the new channel on its own without dropping the virtual pad.
 The Receiver remembers controllers by MAC (`%APPDATA%\PadBridge\receiver-devices.json`): use the **Auto** switch to connect them automatically, *Forget* to remove one.
 
+## Light bar
+
+While a controller is in use on the Receiver, its light bar cycles through the rainbow; when it is released it goes back to blue. Light bar colors sent by games are ignored, rumble and adaptive triggers are passed through unchanged.
+
 ## Building from source
 
 Requirements: Windows, [.NET 10 SDK](https://dotnet.microsoft.com/download), and (for the installer) [Inno Setup 6](https://jrsoftware.org/isinfo.php).

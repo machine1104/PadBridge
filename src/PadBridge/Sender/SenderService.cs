@@ -258,11 +258,12 @@ public sealed class SenderService : IDisposable
         }
 
         byte index;
+        ClaimedDevice claim;
         lock (_stateLock)
         {
             index = AllocIndex();
             var cts = CancellationTokenSource.CreateLinkedTokenSource(token);
-            var claim = new ClaimedDevice
+            claim = new ClaimedDevice
             {
                 Device = dev,
                 Index = index,
@@ -274,6 +275,7 @@ public sealed class SenderService : IDisposable
         }
 
         _ = Task.Run(() => ReadLoopAsync(_claimed[req.Id], token), token);
+        _ = Task.Run(() => RainbowLoopAsync(claim));
         SendClaimResult(req.Id, index, true, "");
         Log?.Invoke($"[{index}] claim of {info.Name} ({Connection(info)}) started.");
         PublishDeviceList(force: true);
@@ -334,6 +336,34 @@ public sealed class SenderService : IDisposable
             try { _udp?.Send(packet, total); }
             catch { break; }
         }
+    }
+
+    /// <summary>Cycles the light bar through the rainbow for as long as the pad is claimed.</summary>
+    private static async Task RainbowLoopAsync(ClaimedDevice claim)
+    {
+        const int periodMs = 6000;
+        var token = claim.Cts.Token;
+        while (!token.IsCancellationRequested)
+        {
+            var (r, g, b) = Rainbow(Environment.TickCount64 % periodMs / (double)periodMs);
+            // claim.Device is re-read each time: it changes when the pad moves between USB and Bluetooth
+            try { claim.Device.SetLightbar(r, g, b); }
+            catch { }
+
+            try { await Task.Delay(40, token).ConfigureAwait(false); }
+            catch (OperationCanceledException) { break; }
+        }
+    }
+
+    /// <summary>Fully saturated color for a hue in [0, 1).</summary>
+    private static (byte R, byte G, byte B) Rainbow(double hue)
+    {
+        static byte Channel(double h)
+        {
+            h -= Math.Floor(h);
+            return (byte)Math.Round(255 * Math.Clamp(Math.Abs(h * 6 - 3) - 1, 0, 1));
+        }
+        return (Channel(hue), Channel(hue - 1 / 3.0), Channel(hue - 2 / 3.0));
     }
 
     private async Task WatchLoopAsync(CancellationToken token)

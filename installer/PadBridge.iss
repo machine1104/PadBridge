@@ -2,7 +2,7 @@
 ; The version can be overridden from the command line: ISCC /DAppVersion=1.2.3 PadBridge.iss
 #define AppName "PadBridge"
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "2.1.0"
 #endif
 #define AppExe "PadBridge.exe"
 

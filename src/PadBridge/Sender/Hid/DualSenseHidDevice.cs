@@ -37,7 +37,9 @@ public sealed class DualSenseHidDevice : IDisposable
     private readonly IntPtr _readEvent;
     private readonly IntPtr _writeEvent;
     private readonly byte[] _readBuf;
+    private readonly object _writeLock = new();
     private byte _outSeq;
+    private bool _lightbarOwned;
     private bool _disposed;
 
     public string Name { get; }
@@ -197,24 +199,70 @@ public sealed class DualSenseHidDevice : IDisposable
         return false;
     }
 
-    /// <summary>Write an output/feedback report (report id + data) to the physical pad.</summary>
+    // Offsets and flags inside dualsense_output_report_common.
+    private const int ValidFlag1 = 1;
+    private const int ValidFlag2 = 38;
+    private const int LightbarSetup = 41;
+    private const int LightbarRed = 44;
+    private const byte Flag1Lightbar = 0x04;
+    private const byte Flag1ReleaseLeds = 0x08;
+    private const byte Flag2LightbarSetup = 0x02;
+    private const byte LightbarSetupLightOut = 0x02;
+
+    /// <summary>
+    /// Sets the light bar color only: no other valid flag is raised, so rumble and
+    /// adaptive triggers keep whatever state the game gave them.
+    /// </summary>
+    public void SetLightbar(byte r, byte g, byte b)
+    {
+        lock (_writeLock)
+        {
+            if (_disposed)
+                return;
+            Span<byte> common = stackalloc byte[OutputCommonSize];
+            if (!_lightbarOwned)
+            {
+                // Ends the pad's own blue animation, which otherwise hides our color over Bluetooth.
+                common[ValidFlag2] = Flag2LightbarSetup;
+                common[LightbarSetup] = LightbarSetupLightOut;
+                WriteReport(common);
+                common.Clear();
+                _lightbarOwned = true;
+            }
+            common[ValidFlag1] = Flag1Lightbar;
+            common[LightbarRed] = r;
+            common[LightbarRed + 1] = g;
+            common[LightbarRed + 2] = b;
+            WriteReport(common);
+        }
+    }
+
+    /// <summary>
+    /// Write an output/feedback report (report id + data) to the physical pad.
+    /// Light bar commands are dropped: PadBridge owns the light bar.
+    /// </summary>
     public void WriteOutput(byte reportId, ReadOnlySpan<byte> data)
     {
         Span<byte> common = stackalloc byte[OutputCommonSize];
         int copy = Math.Min(data.Length, OutputCommonSize);
         data.Slice(0, copy).CopyTo(common);
+        common[ValidFlag1] &= unchecked((byte)~(Flag1Lightbar | Flag1ReleaseLeds));
+        common[ValidFlag2] &= unchecked((byte)~Flag2LightbarSetup);
 
+        lock (_writeLock)
+        {
+            if (!_disposed)
+                WriteReport(common);
+        }
+    }
+
+    private void WriteReport(ReadOnlySpan<byte> common)
+    {
         if (Connection == DsConnection.Usb)
         {
             var buf = new byte[1 + OutputCommonSize];
             buf[0] = OutputReportUsb;
             common.CopyTo(buf.AsSpan(1));
-            if (data.Length > OutputCommonSize)
-            {
-                int extra = Math.Min(data.Length - OutputCommonSize, buf.Length - 1 - OutputCommonSize);
-                if (extra > 0)
-                    data.Slice(OutputCommonSize, extra).CopyTo(buf.AsSpan(1 + OutputCommonSize));
-            }
             NativeHid.Write(_handle, _writeEvent, buf, 1000);
         }
         else
@@ -272,9 +320,15 @@ public sealed class DualSenseHidDevice : IDisposable
 
     public void Dispose()
     {
-        if (_disposed)
-            return;
-        _disposed = true;
+        lock (_writeLock)
+        {
+            if (_disposed)
+                return;
+            // Back to a plain blue, so a released pad doesn't stay stuck on a rainbow color.
+            if (_lightbarOwned)
+                try { SetLightbar(0, 0, 64); } catch { }
+            _disposed = true;
+        }
         try { NativeHid.Close(_handle); } catch { }
         try { NativeHid.Close(_readEvent); } catch { }
         try { NativeHid.Close(_writeEvent); } catch { }
